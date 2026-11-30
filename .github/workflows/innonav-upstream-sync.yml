@@ -77,7 +77,8 @@ jobs:
           Opened by \`.github/workflows/innonav-upstream-sync.yml\`."
           url=$(gh api -X POST "repos/$REPO/pulls" \
             -f title="Sync with $UPSTREAM_OWNER/$UPSTREAM_REPO ($(date -u +%F))" \
-            -f head="$UPSTREAM_OWNER:$BRANCH" -f base="$BRANCH" -f body="$body"             -F maintainer_can_modify=false \
+            -f head="$UPSTREAM_OWNER:$BRANCH" -f base="$BRANCH" -f body="$body" \
+            -F maintainer_can_modify=false \
             --jq '.html_url')
           echo "Opened $url"
           echo "Sync PR: $url" >> "$GITHUB_STEP_SUMMARY"
