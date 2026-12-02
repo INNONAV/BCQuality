@@ -23,6 +23,10 @@ repository. Use this path for a correction or a new article:
    A contribution intended for everyone does not belong in `custom/`.
 4. Add supporting sources and relevant good/bad samples. For a false positive,
    explain the valid pattern and the mistaken finding the rule should prevent.
+   Register a new pair in its own
+   `evaluation/articles/<domain>/<article-slug>.json` file (`{}` selects it;
+   add neutral deployment `context` only when needed), not a shared selection
+   array. See [evaluation](../evaluation/README.md).
 5. Run the [documented checks](#before-opening-a-pr), then commit and push
    your branch to your fork.
 6. On GitHub, open a pull request with **base repository
@@ -163,6 +167,14 @@ If PyYAML is not installed in your development environment, install it with
 python .github\scripts\validate_frontmatter.py --root .
 pwsh .\tools\Test-ReviewFixtures.ps1 -Root .
 pwsh .\tools\Test-ReviewContract.ps1 -Root .
+
+$head = git rev-parse HEAD
+$base = git merge-base origin/main $head
+& .\.github\scripts\Get-ReviewChangedPaths.ps1 -EventName push `
+    -CommitSha $head -BaseSha $base -OutputPath "$env:TEMP\changed-paths.txt"
+pwsh .\tools\Test-ReviewFixtures.ps1 -Root . `
+    -ChangedPathsFile "$env:TEMP\changed-paths.txt"
+pwsh .\tools\Test-ReviewFixtureContexts.ps1 -Root .
 ```
 
 The first command checks schema, sections, naming, sample references, and
@@ -171,6 +183,13 @@ positive/clean sample pair. The third checks the cross-surface findings-report
 contract and its bounded range-normalization cases. None proves a model will
 find every defect. See [evaluation](../evaluation/README.md) for optional
 model-based scoring.
+
+Run changed-path checks after committing your contribution. Plain fixture
+validation alone does not establish that your changed pair is selected.
+Registration-only changes are covered too. CI uses the checked-out two-parent
+PR test merge and its actual first parent; the command above uses your committed
+branch delta. Keep existing selection order and scope wording; wrap long routing
+enumerations one item per source line rather than rewriting unrelated cues.
 
 In the PR description, explain the mistake being prevented, supporting
 evidence, applicable BC versions, and why the chosen domain owns it. For a
@@ -188,6 +207,11 @@ Maintainers cut content releases on demand, roughly monthly, using the
 `v{major}.{minor}`. Before running it, merge a PR that sets the `version` in
 both `plugin.json` and `.claude-plugin/marketplace.json` to
 `{major}.{minor}.0`, so hosts show a version that identifies the release.
+
+The maintainer preparing each release also owns refreshing the
+[contributor snapshot](contributors.md#corrections-and-updates) and README
+spotlight. Merge their matching counts, source revision, and snapshot dates
+before running the workflow; the workflow does not update them automatically.
 
 Use a minor bump for normal content updates and a major bump for breaking
 changes. The minor is a monotonic counter: it increments across releases and
