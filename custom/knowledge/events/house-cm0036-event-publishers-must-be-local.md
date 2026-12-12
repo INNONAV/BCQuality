@@ -1,0 +1,22 @@
+---
+bc-version: [all]
+domain: events
+keywords: [event-publisher, local, access, ac0024]
+technologies: [al]
+countries: [w1]
+application-area: [all]
+---
+
+# House decision: CM0036 is disabled
+
+## Description
+
+INNONAV deliberately turned CM0036 off (local event publishers). The central ruleset INNONAV/ALRulesets (`InnoNavBase.ruleset.json`) sets it to action `None`; the stated reason is: "Event publishers must be local. Overlaps AC0024." Related rules named in the ruleset: AC0024. This article records the decision so that reviewers and authoring agents see it without reading the ruleset. The ruleset remains the source of truth.
+
+## Best Practice
+
+Do not report CM0036, and do not raise an equivalent finding that asks for local event publishers, in INNONAV code. The house decision is that this check is not required. Where the concern is still covered, it is covered by AC0024; findings belong to that rule, not to CM0036.
+
+## Anti Pattern
+
+Reporting a finding, or proposing a change, solely because the code does not satisfy CM0036 (local event publishers). Do not copy this exemption to unrelated checks.
